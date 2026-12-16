@@ -1158,6 +1158,9 @@
       if (mesej) toast(mesej);
     }
 
+    // 16 Dis: item yang terus ada dalam setiap kumpulan (bab) baharu. Selepas itu boleh tambah item lain, tukar nama atau padam.
+    var ITEM_LALAI = ['KEY EXTRACTOR AI', 'SIAP DH LETAK DLM APP PHONE?'];
+
     function gtAksiIsi(k, btn) {
       if (!gtActiveTajuk || !currentUser) return;
       var items = (gtActiveTajuk.items || []).slice();
@@ -1167,15 +1170,13 @@
 
       if (k === 'tambah-kumpulan') {
         borang('Kumpulan baharu', [
-          { label: 'Nama kumpulan', nilai: '', petunjuk: 'Contoh: Final exam' },
-          { label: 'Nama bab pertama', nilai: '', petunjuk: 'Contoh: Bab 1' }
+          { label: 'Nama kumpulan', nilai: '', petunjuk: 'Contoh: BAB 2' }
         ], 'Tambah', function(v) {
-          var nk = (v[0] || '').trim(), ni = (v[1] || '').trim();
+          var nk = (v[0] || '').trim();
           if (!nk) { toast('Nama kumpulan tidak boleh kosong.'); return; }
-          if (!ni) { toast('Nama bab pertama tidak boleh kosong.'); return; }
           for (i = 0; i < items.length; i++) if (((items[i] && items[i].group) || '') === nk) { toast('Kumpulan "' + nk + '" sudah ada.'); return; }
-          items.push({ group: nk, name: ni, ticked: false, isEmergency: false });
-          gtTulisItems(items, 'Kumpulan "' + nk + '" ditambah.');
+          for (i = 0; i < ITEM_LALAI.length; i++) items.push({ group: nk, name: ITEM_LALAI[i], ticked: false, isEmergency: false });
+          gtTulisItems(items, 'Kumpulan "' + nk + '" ditambah dengan ' + ITEM_LALAI.length + ' item.');
         });
         return;
       }
