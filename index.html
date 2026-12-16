@@ -937,6 +937,12 @@
     var SVG_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
     // Kumpulkan item ikut kumpulan (susunan asal) · kumpulan kecemasan naik ke atas (sama seperti Kindle)
+    // 16 Dis: bab dalam setiap kumpulan disusun ikut nama, A hingga Z dan nombor 1 ke atas (sama seperti Laci Fakta app phone).
+    //   Hanya susunan paparan; data asal dan nombor idx setiap bab tidak berubah, jadi tick, Nama dan ✕ tetap kena bab yang betul.
+    function gtSusunBab(a, b) {
+      var t = String((a.item && a.item.name) || '').localeCompare(String((b.item && b.item.name) || ''), undefined, { numeric: true });
+      return t !== 0 ? t : a.idx - b.idx;
+    }
     function gtKumpulan(items) {
       var groups = [], groupMap = {};
       items.forEach(function(it, idx) {
@@ -947,6 +953,7 @@
         }
         groups[groupMap[g]].items.push({ item: it || {}, idx: idx });
       });
+      groups.forEach(function(grp) { grp.items.sort(gtSusunBab); });
       groups.sort(function(a, b) {
         if (a.isEmergency && !b.isEmergency) return -1;
         if (!a.isEmergency && b.isEmergency) return 1;
