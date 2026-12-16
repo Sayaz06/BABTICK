@@ -803,10 +803,13 @@
     try { gtMeta.pernah = localStorage.getItem('babtick_pernah_segerak') === '1'; } catch (e) {}
     var _gtSig = '', _gtSigId = '', _gtListSig = '';
 
+    // 16 Dis: subject disusun ikut nama, A hingga Z dan nombor 1 ke atas (sama seperti Laci Fakta app phone).
+    //   Subject bertanda kecemasan kekal paling atas.
     function gtSusun(a, b) {
       if (a.isEmergency && !b.isEmergency) return -1;
       if (!a.isEmergency && b.isEmergency) return 1;
-      return (a.order || 0) - (b.order || 0);
+      var t = String(a.title || '').localeCompare(String(b.title || ''), undefined, { numeric: true });
+      return t !== 0 ? t : (a.order || 0) - (b.order || 0);
     }
     function gtKiraTick(items) { var n = 0, i; for (i = 0; i < items.length; i++) if (items[i] && items[i].ticked) n++; return n; }
     function gtPeratus(a, b) { return b ? Math.round(a * 100 / b) : 0; }
