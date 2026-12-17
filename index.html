@@ -943,8 +943,16 @@
     // 16 Dis: bab dalam setiap kumpulan disusun ikut nama, A hingga Z dan nombor 1 ke atas (sama seperti Laci Fakta app phone).
     //   Hanya susunan paparan; data asal dan nombor idx setiap bab tidak berubah, jadi tick, Nama dan ✕ tetap kena bab yang betul.
     function gtSusunBab(a, b) {
+      // 17 Dis: item lalai (ITEM_LALAI) kekal di atas ikut urutan kerjanya; item lain A hingga Z selepas itu
+      var la = gtKedudukanLalai(a.item && a.item.name), lb = gtKedudukanLalai(b.item && b.item.name);
+      if (la !== lb) return la - lb;
       var t = String((a.item && a.item.name) || '').localeCompare(String((b.item && b.item.name) || ''), undefined, { numeric: true });
       return t !== 0 ? t : a.idx - b.idx;
+    }
+    function gtKedudukanLalai(nama) {
+      var s = String(nama || '').trim().toUpperCase(), senarai = (typeof ITEM_LALAI !== 'undefined' && ITEM_LALAI) || [], i;
+      for (i = 0; i < senarai.length; i++) if (String(senarai[i]).trim().toUpperCase() === s) return i;
+      return senarai.length; // bukan item lalai: selepas semua item lalai
     }
     function gtKumpulan(items) {
       var groups = [], groupMap = {};
@@ -1159,7 +1167,8 @@
     }
 
     // 16 Dis: item yang terus ada dalam setiap kumpulan (bab) baharu. Selepas itu boleh tambah item lain, tukar nama atau padam.
-    var ITEM_LALAI = ['KEY EXTRACTOR AI', 'SIAP DH LETAK DLM APP PHONE?'];
+    // 17 Dis: tambah DAH HAFAL. Item ini dipapar ikut urutan senarai ini (bukan A hingga Z).
+    var ITEM_LALAI = ['KEY EXTRACTOR AI', 'SIAP DH LETAK DLM APP PHONE?', 'DAH HAFAL'];
 
     function gtAksiIsi(k, btn) {
       if (!gtActiveTajuk || !currentUser) return;
