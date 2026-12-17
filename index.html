@@ -526,6 +526,15 @@
     .pil-gilir { color: #1e1b4b; background: var(--ungu); }
     .pil-kini { color: #022c22; background: var(--hijau); }
     .slot-aksi { display: flex; gap: 6px; margin-top: 10px; }
+    /* Softskill ikut giliran (17 Dis) */
+    .skill-kotak { margin-top: 8px; padding: 10px 11px; border-radius: 10px; background: rgba(129, 140, 248, 0.1); border: 1px solid rgba(129, 140, 248, 0.38); }
+    .skill-kotak.siap { background: rgba(16, 185, 129, 0.1); border-color: rgba(52, 211, 153, 0.5); }
+    .skill-label { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ungu); }
+    .skill-kotak.siap .skill-label { color: var(--hijau); }
+    .skill-nama { font-size: 0.98rem; font-weight: 800; margin-top: 3px; color: #e0e7ff; line-height: 1.35; word-break: break-word; }
+    .skill-kotak.siap .skill-nama { color: #d1fae5; }
+    .skill-aksi { display: flex; gap: 6px; margin-top: 9px; }
+    .skill-nota { font-size: 0.72rem; color: var(--subtext); margin-top: 7px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -1410,13 +1419,25 @@
     // Jadual malam disimpan di users/{uid}/bab_tick_jadual/malam (koleksi lain, laci Bab-Tick phone tidak terjejas).
     // Selagi jadual belum diubah, JD_LALAI dipakai.
     // ══════════════════════════════════════════
+    // 17 Dis: slot 11 malam (dahulu BI writing) = Softskill ikut giliran 7 skill. Tick ✓ Done → malam esok skill seterusnya.
+    //   Tak done (contoh hari exam) → skill sama dibawa ke esok, dan skill lain ikut beranjak. Malam dikira hingga 4:59 pagi.
+    var JD_NOTA_SKILL = 'Skill wajib dipertingkatkan. Ikut giliran, bukan ikut hari.';
+    var SKILL_LALAI = [
+      { nama: 'Skill situasi – permasalahan', hari: 'Isnin' },
+      { nama: 'Skill arahan dan reasoning', hari: 'Selasa' },
+      { nama: 'Skill reasoning / interview', hari: 'Rabu' },
+      { nama: 'Skill writing', hari: 'Khamis' },
+      { nama: 'Skill reading', hari: 'Jumaat' },
+      { nama: 'Skill presenting', hari: 'Sabtu', nota: 'Random: ikut bab berapa nak present. Baca dan buat intonasi seolah-olah sedang present. Ringan sahaja supaya otak tak berat, sebab mungkin ada present subjek lain.' },
+      { nama: 'Skill Microsoft Excel', hari: 'Ahad' }
+    ];
     var JD_LALAI = [
       { mula: '19:00', tamat: '20:00', tajuk: 'Hafalan surah', nota: '1 ayat sahaja.' },
       { mula: '20:00', tamat: '21:00', tajuk: 'Pengiraan accounting', nota: '' },
       { mula: '21:00', tamat: '22:00', tajuk: 'Pengiraan subjek lain', nota: 'Subjek bergilir-gilir. Satu subjek sahaja malam ini supaya tak pening kepala dengan terlalu banyak subjek.', gilir: true, subjek: '' },
       { mula: '22:00', tamat: '22:30', tajuk: 'BI listening', nota: '' },
       { mula: '22:30', tamat: '23:00', tajuk: 'BI kosa kata (Kindle)', nota: '' },
-      { mula: '23:00', tamat: '24:00', tajuk: 'BI writing', nota: 'Cuba tulis sendiri. Kalau tak tahu nak tulis karangan tajuk apa, atau tak tahu maksud, boleh tanya AI.' }
+      { mula: '23:00', tamat: '24:00', tajuk: 'Softskill', nota: JD_NOTA_SKILL, skill: true }
     ];
     var jdSlot = null;   // null: belum ada jadual tersimpan → guna JD_LALAI
     var jdEdit = false;
@@ -1432,6 +1453,7 @@
         var x = d && d.exists ? d.data() : null;
         jdSlot = x && Object.prototype.toString.call(x.slot) === '[object Array]' ? x.slot : null;
         setText('malam-err', '');
+        if (!(d && d.metadata && d.metadata.fromCache)) jdNaikTaraf(x); // 17 Dis: BI writing → Softskill, mula giliran skill
         if (skrin === 'sc-malam') jdRender();
         msRenderMasa();
       }, function(e) { setText('malam-err', 'Gagal memuatkan jadual: ' + (e.message || e.code)); });
@@ -1478,10 +1500,59 @@
     function jdSalin(s) {
       var x = { mula: s.mula || '', tamat: s.tamat || '', tajuk: s.tajuk || '', nota: s.nota || '' };
       if (s.gilir) { x.gilir = true; x.subjek = s.subjek || ''; }
+      if (s.skill) { x.skill = true; if (typeof s.skillIdx === 'number') x.skillIdx = s.skillIdx; x.skillSiap = s.skillSiap || ''; }
       return x;
     }
     function jdAmbil() { return (jdSlot || JD_LALAI || []).map(jdSalin).sort(jdBanding); }
-    function jdNamaPenuh(s) { return (s.tajuk || 'Tanpa nama') + (s.gilir ? ' · ' + (s.subjek || 'subjek belum dipilih') : ''); }
+    function jdNamaPenuh(s) {
+      var k = s.skill ? jdSkillKini(s) : null;
+      return (s.tajuk || 'Tanpa nama') + (s.gilir ? ' · ' + (s.subjek || 'subjek belum dipilih') : '') +
+        (k ? ' · ' + SKILL_LALAI[k.idx].nama + (k.siapHariIni ? ' ✓' : '') : '');
+    }
+    // ── Giliran softskill ──
+    function jdHariMalam() { // tarikh malam ini: sebelum 5 pagi masih dikira malam semalam
+      var t = new Date(Date.now() - 5 * 3600000);
+      return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    }
+    function jdIdxIkutHari() { return (new Date(Date.now() - 5 * 3600000).getDay() + 6) % 7; } // Isnin = 0 ... Ahad = 6
+    function jdSkillKini(s) {
+      var n = SKILL_LALAI.length, hari = jdHariMalam();
+      var idx = typeof s.skillIdx === 'number' ? s.skillIdx : jdIdxIkutHari(), siap = s.skillSiap || '';
+      if (siap && siap < hari) { idx = idx + 1; siap = ''; } // sudah done malam sebelum → malam ini skill seterusnya
+      return { idx: ((idx % n) + n) % n, siapHariIni: siap === hari };
+    }
+    function jdHtmlSkill(s, i) {
+      var k = jdSkillKini(s), sk = SKILL_LALAI[k.idx], esok = SKILL_LALAI[(k.idx + 1) % SKILL_LALAI.length];
+      return '<div class="skill-kotak' + (k.siapHariIni ? ' siap' : '') + '">' +
+        '<div class="skill-label">' + (k.siapHariIni ? '✓ Selesai malam ini' : 'Skill malam ini') + '</div>' +
+        '<div class="skill-nama">' + esc(sk.nama) + '</div>' +
+        (sk.nota ? '<div class="slot-nota">' + esc(sk.nota) + '</div>' : '') +
+        '<div class="skill-aksi">' +
+          (k.siapHariIni ? '<button type="button" class="ikon-btn" data-jd="skill-batal" data-i="' + i + '">Batal done</button>' :
+            '<button type="button" class="ikon-btn hijau" data-jd="skill-done" data-i="' + i + '">✓ Done</button>') +
+          '<button type="button" class="ikon-btn" data-jd="skill-tukar" data-i="' + i + '">Tukar</button>' +
+        '</div>' +
+        '<div class="skill-nota">' + (k.siapHariIni ? 'Malam esok: ' + esc(esok.nama) + '.' : 'Tak sempat done (contoh hari exam)? Skill ini dibawa ke esok. Seterusnya: ' + esc(esok.nama) + '.') + '</div>' +
+      '</div>';
+    }
+    // Jadual lama: BI writing ditukar kepada Softskill sekali sahaja (versi 2). Giliran skill bermula ikut hari ini.
+    function jdNaikTaraf(x) {
+      if (!currentUser) return;
+      var list = jdAmbil(), ubah = !!(x && !(x.versi >= 2)), ada = false, i;
+      if (ubah) {
+        for (i = 0; i < list.length; i++) if (list[i].skill) ada = true;
+        for (i = 0; i < list.length && !ada; i++) {
+          if (/^bi writing$/i.test(String(list[i].tajuk || '').trim())) {
+            list[i] = { mula: list[i].mula, tamat: list[i].tamat, tajuk: 'Softskill', nota: JD_NOTA_SKILL, skill: true };
+            ada = true;
+          }
+        }
+      }
+      for (i = 0; i < list.length; i++) {
+        if (list[i].skill && typeof list[i].skillIdx !== 'number') { list[i].skillIdx = jdIdxIkutHari(); list[i].skillSiap = ''; ubah = true; }
+      }
+      if (ubah) jdTulis(list, '');
+    }
     function jdStatus(list, now) {
       var st = { aktif: false, kini: null, seterusnya: null, baki: 0 }, mula = Infinity, tamat = -Infinity, sj = null, i, j;
       for (i = 0; i < list.length; i++) {
@@ -1504,8 +1575,9 @@
         h += '<div class="slot' + (kini ? ' kini' : '') + (lepas ? ' lepas' : '') + '">' +
           '<div class="slot-masa"><b>' + esc(jdPapar(s.mula)) + '</b><span>' + esc(jdPapar(s.tamat)) + '</span></div>' +
           '<div class="slot-isi">' +
-            '<div class="slot-tajuk">' + (kini ? '<span class="pil-kini">Sekarang</span>' : '') + '<span>' + esc(s.tajuk || 'Tanpa nama') + '</span>' + (s.gilir ? '<span class="pil-gilir">Gilir</span>' : '') + '</div>' +
+            '<div class="slot-tajuk">' + (kini ? '<span class="pil-kini">Sekarang</span>' : '') + '<span>' + esc(s.tajuk || 'Tanpa nama') + '</span>' + (s.gilir || s.skill ? '<span class="pil-gilir">Gilir</span>' : '') + '</div>' +
             (s.gilir ? '<div class="slot-subjek">Subjek: <b>' + esc(s.subjek || 'belum dipilih') + '</b><button type="button" class="ikon-btn hijau" data-jd="subjek" data-i="' + i + '">Tukar</button></div>' : '') +
+            (s.skill ? jdHtmlSkill(s, i) : '') +
             (s.nota ? '<div class="slot-nota">' + esc(s.nota) + '</div>' : '') +
             (jdEdit ? '<div class="slot-aksi"><button type="button" class="ikon-btn hijau" data-jd="ubah" data-i="' + i + '">Ubah</button><button type="button" class="ikon-btn merah" data-jd="padam" data-i="' + i + '">✕ Padam</button></div>' : '') +
           '</div>' +
@@ -1543,7 +1615,7 @@
       jdRender();
       msRenderMasa();
       if (currentUser) {
-        jdRef().set({ slot: list.map(jdSalin), updatedAt: Date.now() })
+        jdRef().set({ slot: list.map(jdSalin), versi: 2, updatedAt: Date.now() })
           .catch(function(e) { setText('malam-err', 'Gagal simpan: ' + (e.message || e.code)); });
       }
       if (mesej) toast(mesej);
@@ -1558,6 +1630,28 @@
     }
     function jdAksi(k, i) {
       var list = jdAmbil(), s = list[i];
+      if (k === 'skill-done' || k === 'skill-batal') { // 17 Dis: tick softskill malam ini
+        if (!s || !s.skill) return;
+        var ks = jdSkillKini(s), nmK = SKILL_LALAI[ks.idx].nama, nmE = SKILL_LALAI[(ks.idx + 1) % SKILL_LALAI.length].nama;
+        list[i].skillIdx = ks.idx;
+        list[i].skillSiap = k === 'skill-done' ? jdHariMalam() : '';
+        jdTulis(list, k === 'skill-done' ? '✓ ' + nmK + ' selesai. Malam esok: ' + nmE + '.' : 'Done dibatalkan. ' + nmK + ' kekal untuk malam ini.');
+        return;
+      }
+      if (k === 'skill-tukar') {
+        if (!s || !s.skill) return;
+        var nama = SKILL_LALAI.map(function(x) { return x.nama; });
+        borang('Tukar skill malam ini', [{ label: 'Skill (sekarang: ' + SKILL_LALAI[jdSkillKini(s).idx].nama + ')', nilai: '', petunjuk: 'Pilih dari senarai, atau nombor 1 hingga 7', senarai: nama }], 'Simpan', function(v) {
+          var t = String(v[0] || '').trim(), p = -1, n;
+          if (/^[1-7]$/.test(t)) p = +t - 1;
+          for (n = 0; n < nama.length && p < 0; n++) if (nama[n].toLowerCase() === t.toLowerCase()) p = n;
+          if (p < 0) { toast('Pilih salah satu skill dalam senarai.'); return; }
+          list[i].skillIdx = p;
+          list[i].skillSiap = '';
+          jdTulis(list, 'Skill malam ini: ' + nama[p] + '.');
+        });
+        return;
+      }
       if (k === 'subjek') {
         if (!s) return;
         var pilihan = gtAllTajuk.map(function(t) { return t.title || ''; }).filter(function(x) { return x; });
