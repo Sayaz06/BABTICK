@@ -535,6 +535,28 @@
     .skill-kotak.siap .skill-nama { color: #d1fae5; }
     .skill-aksi { display: flex; gap: 6px; margin-top: 9px; }
     .skill-nota { font-size: 0.72rem; color: var(--subtext); margin-top: 7px; line-height: 1.45; }
+    /* 19 Dis: hafalan malam, pengiraan siang */
+    .garis-kuning { border-color: var(--kuning-siang); color: var(--kuning-siang); }
+    .topbar-title.kuning { color: var(--kuning-siang); }
+    .masa-kad.hafalan { padding: 14px 16px; background: linear-gradient(135deg, rgba(52, 211, 153, 0.13), rgba(15, 23, 42, 0.92) 62%); border-color: rgba(52, 211, 153, 0.42); }
+    .masa-kad.hafalan .masa-ikon { font-size: 1.7rem; }
+    .masa-kad.hafalan .masa-tajuk { font-size: 1.02rem; color: var(--hijau-muda); }
+    .masa-kad.hafalan .chev { color: var(--hijau); }
+    .ringkas.siang { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.35); }
+    .ringkas.siang .ringkas-atas { color: var(--kuning-siang); }
+    .ringkas.siang .bar { background: rgba(251, 191, 36, 0.14); }
+    .siang-tip { font-size: 0.74rem; color: var(--subtext); line-height: 1.5; margin-top: 7px; }
+    .tugas { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--border-soft); border-radius: 12px; margin-bottom: 10px; background: rgba(30, 41, 59, 0.45); }
+    .tugas.siap { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .tugas.siap .tugas-nama { text-decoration: line-through; color: var(--subtext); }
+    .tugas-tick {
+      width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--kuning-siang); margin-top: 1px;
+      background: transparent; color: transparent; font-size: 0.95rem; font-weight: 900; line-height: 1; cursor: pointer;
+    }
+    .tugas-tick:active { transform: scale(0.92); }
+    .tugas.siap .tugas-tick { background: var(--hijau); border-color: var(--hijau); color: #022c22; }
+    .pil-pagi { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; color: #422006; background: var(--kuning-siang); }
+    .slot-hafalan { margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -570,7 +592,7 @@
             <span class="masa-ikon">☀️</span>
             <span class="masa-isi">
               <span class="masa-tajuk">Siang <span class="pil-sekarang">Sekarang</span></span>
-              <span class="masa-sub">Material Hafalan</span>
+              <span class="masa-sub">Material pengiraan &amp; research</span>
               <span class="masa-info" id="masa-siang-info">Memuatkan...</span>
               <span class="bar kecil"><span class="bar-isi" id="masa-siang-bar"></span></span>
             </span>
@@ -580,23 +602,33 @@
             <span class="masa-ikon">🌙</span>
             <span class="masa-isi">
               <span class="masa-tajuk">Malam <span class="pil-sekarang">Sekarang</span></span>
-              <span class="masa-sub">Material pengiraan &amp; kosa kata BI</span>
+              <span class="masa-sub">Material hafalan &amp; kosa kata BI</span>
               <span class="masa-info" id="masa-malam-info">Jadual malam</span>
             </span>
             <span class="chev">›</span>
           </button>
+          <button type="button" class="masa-kad hafalan" id="btn-masa-hafalan">
+            <span class="masa-ikon">📚</span>
+            <span class="masa-isi">
+              <span class="masa-tajuk">Material hafalan</span>
+              <span class="masa-sub">Senarai subject dan bab</span>
+              <span class="masa-info" id="masa-hafalan-info">Memuatkan...</span>
+              <span class="bar kecil"><span class="bar-isi" id="masa-hafalan-bar"></span></span>
+            </span>
+            <span class="chev">›</span>
+          </button>
         </div>
-        <div class="footer">Siang untuk hafalan. Malam ikut jadual: pengiraan dan BI.</div>
+        <div class="footer">Siang untuk buat kerja: pengiraan dan research, otak masih segar. Malam untuk menyerap: hafalan dan kosa kata BI, sebab otak simpan memori semasa tidur.</div>
       </section>
 
-      <!-- ══ SKRIN: SENARAI SUBJECT (SIANG) ══ -->
+      <!-- ══ SKRIN: SENARAI SUBJECT (MATERIAL HAFALAN, MALAM) ══ -->
       <section id="sc-list" class="section">
         <div class="topbar">
           <button id="btn-list-ke-masa" class="btn btn-secondary btn-sm" type="button">← Masa</button>
           <button id="btn-gt-tambah-tajuk" class="btn btn-secondary btn-sm garis-hijau" type="button">+ Subject</button>
           <div class="tb-kanan">
-            <div class="topbar-title hijau">☀️ Siang</div>
-            <div class="topbar-sub">Material hafalan</div>
+            <div class="topbar-title hijau">📚 Hafalan</div>
+            <div class="topbar-sub">Hafal waktu malam</div>
           </div>
         </div>
         <div class="ringkas">
@@ -626,6 +658,22 @@
         <div id="gt-check-err" class="msg error"></div>
       </section>
 
+      <!-- ══ SKRIN: SIANG · MATERIAL PENGIRAAN (19 Dis) ══ -->
+      <section id="sc-siang" class="section">
+        <div class="topbar">
+          <button id="btn-siang-ke-masa" class="btn btn-secondary btn-sm" type="button">← Masa</button>
+          <button id="btn-siang-edit" class="btn btn-secondary btn-sm garis-kuning" type="button">✎ Edit</button>
+          <div class="tb-kanan">
+            <div class="topbar-title kuning">☀️ Siang</div>
+            <div class="topbar-sub">Pengiraan &amp; research</div>
+          </div>
+        </div>
+        <div class="edit-nota" id="siang-edit-nota" style="display:none;">Mod edit. Ubah, tambah atau padam kerja siang. Tekan Selesai bila siap.</div>
+        <div class="ringkas siang" id="siang-kini"></div>
+        <div class="list" id="siang-senarai"></div>
+        <div id="siang-err" class="msg error"></div>
+      </section>
+
       <!-- ══ SKRIN: JADUAL MALAM (17 Dis) ══ -->
       <section id="sc-malam" class="section">
         <div class="topbar">
@@ -633,7 +681,7 @@
           <button id="btn-malam-edit" class="btn btn-secondary btn-sm garis-ungu" type="button">✎ Edit</button>
           <div class="tb-kanan">
             <div class="topbar-title ungu">🌙 Malam</div>
-            <div class="topbar-sub">Pengiraan &amp; kosa kata BI</div>
+            <div class="topbar-sub">Hafalan &amp; kosa kata BI</div>
           </div>
         </div>
         <div class="edit-nota" id="malam-edit-nota" style="display:none;">Mod edit. Ubah masa, kerja dan nota. Tekan Selesai bila siap.</div>
@@ -863,9 +911,11 @@
       setText('pin-msg', '');
       gtSubscribe();
       jdSubscribe();
+      sgSubscribe(); // 19 Dis: senarai siang (pengiraan)
       if (skrinAkhir === 'sc-check' && gtActiveTajuk) { gtRenderChecklist(true); tunjuk('sc-check'); }
       else if (skrinAkhir === 'sc-list') { gtRenderTajukList(); tunjuk('sc-list'); }
       else if (skrinAkhir === 'sc-malam') { jdRender(); tunjuk('sc-malam'); }
+      else if (skrinAkhir === 'sc-siang') { sgRender(); tunjuk('sc-siang'); }
       else { gtRenderTajukList(); msRenderMasa(); tunjuk('sc-masa'); }
     }
     function kunci() {
@@ -891,14 +941,15 @@
       currentUser = user;
       if (!user) {
         terbuka = false;
-        gtBerhenti(); jdBerhenti();
-        gtAllTajuk = []; gtActiveTajuk = null; gtMeta.dimuat = false; jdSlot = null;
+        gtBerhenti(); jdBerhenti(); sgBerhenti();
+        gtAllTajuk = []; gtActiveTajuk = null; gtMeta.dimuat = false; jdSlot = null; sgItem = null;
         tunjukPin('login');
         return;
       }
-      if (lama && lama.uid !== user.uid) { gtBerhenti(); jdBerhenti(); gtAllTajuk = []; gtActiveTajuk = null; gtMeta.dimuat = false; jdSlot = null; }
+      if (lama && lama.uid !== user.uid) { gtBerhenti(); jdBerhenti(); sgBerhenti(); gtAllTajuk = []; gtActiveTajuk = null; gtMeta.dimuat = false; jdSlot = null; sgItem = null; }
       gtSubscribe(); // data dimuat di belakang skrin PIN, jadi senarai terus sedia bila dibuka
       jdSubscribe(); // 17 Dis: jadual malam juga
+      sgSubscribe(); // 19 Dis: senarai siang (pengiraan)
       if (sedangPin) return; // cubaPin() akan buka sendiri
       if (terbuka || !PIN_SETIAP_BUKA) bukaKunci(user);
       else tunjukPin('buka');
@@ -1415,7 +1466,9 @@
 
     // ══════════════════════════════════════════
     // SKRIN UTAMA: PILIH MASA (17 Dis)
-    // Siang = Material Hafalan (senarai subject). Malam = jadual pengiraan dan BI.
+    // 19 Dis: hafalan malam, pengiraan siang (ikut cara otak berfungsi + pengalaman sendiri).
+    //   Siang = senarai kerja pengiraan dan research (sc-siang). Malam = jadual hafalan dan BI; slot Hafalan bab buka Material hafalan.
+    // 20 Dis: research (podcast dan kerja lain-lain) juga waktu siang. Malam tak sesuai buat kerja, malam untuk menyerap sahaja.
     // Jadual malam disimpan di users/{uid}/bab_tick_jadual/malam (koleksi lain, laci Bab-Tick phone tidak terjejas).
     // Selagi jadual belum diubah, JD_LALAI dipakai.
     // ══════════════════════════════════════════
@@ -1431,17 +1484,17 @@
       { nama: 'Skill presenting', hari: 'Sabtu', nota: 'Random: ikut bab berapa nak present. Baca dan buat intonasi seolah-olah sedang present. Ringan sahaja supaya otak tak berat, sebab mungkin ada present subjek lain.' },
       { nama: 'Skill Microsoft Excel', hari: 'Ahad' }
     ];
+    var JD_NOTA_HAFALAN = 'Hafal ikut kiraan app. Hafalan sebelum tidur paling melekat. Esok pagi review 5 hingga 10 minit.';
     var JD_LALAI = [
       { mula: '19:00', tamat: '20:00', tajuk: 'Hafalan surah', nota: '1 ayat sahaja.' },
-      { mula: '20:00', tamat: '21:00', tajuk: 'Pengiraan accounting', nota: '' },
-      { mula: '21:00', tamat: '22:00', tajuk: 'Pengiraan subjek lain', nota: 'Subjek bergilir-gilir. Satu subjek sahaja malam ini supaya tak pening kepala dengan terlalu banyak subjek.', gilir: true, subjek: '' },
+      { mula: '20:00', tamat: '22:00', tajuk: 'Hafalan bab', nota: JD_NOTA_HAFALAN, hafalan: true },
       { mula: '22:00', tamat: '22:30', tajuk: 'BI listening', nota: '' },
       { mula: '22:30', tamat: '23:00', tajuk: 'BI kosa kata (Kindle)', nota: '' },
       { mula: '23:00', tamat: '24:00', tajuk: 'Softskill', nota: JD_NOTA_SKILL, skill: true }
     ];
     var jdSlot = null;   // null: belum ada jadual tersimpan → guna JD_LALAI
     var jdEdit = false;
-    var _jdUnsub = null, _jdUid = '';
+    var _jdUnsub = null, _jdUid = '', _jdServer = false, _jdPerlu = false, _jdX = null;
 
     function jdRef() { return db.collection('users').doc(currentUser.uid).collection('bab_tick_jadual').doc('malam'); }
     function jdSubscribe() {
@@ -1453,14 +1506,14 @@
         var x = d && d.exists ? d.data() : null;
         jdSlot = x && Object.prototype.toString.call(x.slot) === '[object Array]' ? x.slot : null;
         setText('malam-err', '');
-        if (!(d && d.metadata && d.metadata.fromCache)) jdNaikTaraf(x); // 17 Dis: BI writing → Softskill, mula giliran skill
+        if (!(d && d.metadata && d.metadata.fromCache)) { _jdX = x; _jdServer = true; _jdPerlu = true; jdCubaNaik(); } // naik taraf bila jadual siang juga sudah dimuat
         if (skrin === 'sc-malam') jdRender();
         msRenderMasa();
       }, function(e) { setText('malam-err', 'Gagal memuatkan jadual: ' + (e.message || e.code)); });
     }
     function jdBerhenti() {
       if (_jdUnsub) { try { _jdUnsub(); } catch (e) {} }
-      _jdUnsub = null; _jdUid = '';
+      _jdUnsub = null; _jdUid = ''; _jdServer = false; _jdPerlu = false;
     }
 
     // Masa disimpan 'HH:MM' (24 jam). Jadual malam: masa sebelum 12 tengah hari dikira selepas tengah malam.
@@ -1501,6 +1554,7 @@
       var x = { mula: s.mula || '', tamat: s.tamat || '', tajuk: s.tajuk || '', nota: s.nota || '' };
       if (s.gilir) { x.gilir = true; x.subjek = s.subjek || ''; }
       if (s.skill) { x.skill = true; if (typeof s.skillIdx === 'number') x.skillIdx = s.skillIdx; x.skillSiap = s.skillSiap || ''; }
+      if (s.hafalan) x.hafalan = true;
       return x;
     }
     function jdAmbil() { return (jdSlot || JD_LALAI || []).map(jdSalin).sort(jdBanding); }
@@ -1551,7 +1605,28 @@
       for (i = 0; i < list.length; i++) {
         if (list[i].skill && typeof list[i].skillIdx !== 'number') { list[i].skillIdx = jdIdxIkutHari(); list[i].skillSiap = ''; ubah = true; }
       }
+      if (x && !(x.versi >= 3)) { ubah = true; jdPindahKeSiang(list); } // 19 Dis: sekali sahaja
       if (ubah) jdTulis(list, '');
+    }
+    function jdCubaNaik() {
+      if (_jdServer && _sgServer && _jdPerlu) { _jdPerlu = false; jdNaikTaraf(_jdX); }
+    }
+    // 19 Dis: jadual lama (versi < 3). Slot pengiraan (nama ada "pengiraan" atau subjek gilir) dipindah ke senarai siang.
+    // Tempatnya diganti satu slot Hafalan bab (masa slot yang bersambung digabung).
+    function jdPindahKeSiang(list) {
+      var pindah = [], i;
+      for (i = list.length - 1; i >= 0; i--) {
+        if (list[i].gilir || /pengiraan/i.test(String(list[i].tajuk || ''))) pindah.unshift(list.splice(i, 1)[0]);
+      }
+      if (!pindah.length) return;
+      var ada = false;
+      for (i = 0; i < list.length; i++) if (list[i].hafalan) ada = true;
+      if (!ada) {
+        var sus = pindah.slice().sort(jdBanding), sambung = true;
+        for (i = 1; i < sus.length; i++) if (jdJulat(sus[i])[0] !== jdJulat(sus[i - 1])[1]) sambung = false;
+        list.push({ mula: sus[0].mula, tamat: (sambung ? sus[sus.length - 1] : sus[0]).tamat, tajuk: 'Hafalan bab', nota: JD_NOTA_HAFALAN, hafalan: true });
+      }
+      sgTerimaPindah(pindah);
     }
     function jdStatus(list, now) {
       var st = { aktif: false, kini: null, seterusnya: null, baki: 0 }, mula = Infinity, tamat = -Infinity, sj = null, i, j;
@@ -1578,6 +1653,7 @@
             '<div class="slot-tajuk">' + (kini ? '<span class="pil-kini">Sekarang</span>' : '') + '<span>' + esc(s.tajuk || 'Tanpa nama') + '</span>' + (s.gilir || s.skill ? '<span class="pil-gilir">Gilir</span>' : '') + '</div>' +
             (s.gilir ? '<div class="slot-subjek">Subjek: <b>' + esc(s.subjek || 'belum dipilih') + '</b><button type="button" class="ikon-btn hijau" data-jd="subjek" data-i="' + i + '">Tukar</button></div>' : '') +
             (s.skill ? jdHtmlSkill(s, i) : '') +
+            (s.hafalan ? '<div class="slot-hafalan"><button type="button" class="ikon-btn hijau" data-jd="hafalan" data-i="' + i + '">📚 Buka material hafalan</button></div>' : '') +
             (s.nota ? '<div class="slot-nota">' + esc(s.nota) + '</div>' : '') +
             (jdEdit ? '<div class="slot-aksi"><button type="button" class="ikon-btn hijau" data-jd="ubah" data-i="' + i + '">Ubah</button><button type="button" class="ikon-btn merah" data-jd="padam" data-i="' + i + '">✕ Padam</button></div>' : '') +
           '</div>' +
@@ -1598,14 +1674,18 @@
       var jam = new Date().getHours(), malam = jam >= 19 || jam < 5;
       el('btn-masa-siang').classList.toggle('kini', !malam);
       el('btn-masa-malam').classList.toggle('kini', malam);
+      var sl = sgAmbil(), sBaki = sl.filter(function(x) { return !sgSiap(x); }), sSiap = sl.length - sBaki.length; // 19 Dis: kad Siang = kerja pengiraan hari ini
+      setText('masa-siang-info', !sl.length ? 'Senarai siang kosong' : sSiap + '/' + sl.length + ' siap hari ini' + (sBaki.length ? ' · seterusnya: ' + sgNama(sBaki[0]) : ' ✓'));
+      var sb = el('masa-siang-bar');
+      if (sb) sb.style.width = gtPeratus(sSiap, sl.length) + '%';
       var list = jdAmbil(), st = jdStatus(list, jdKini());
       setText('masa-malam-info', !list.length ? 'Jadual kosong' :
         st.kini ? 'Sekarang: ' + jdNamaPenuh(st.kini) + ' (' + jdPapar(st.kini.mula) + ' – ' + jdPapar(st.kini.tamat) + ')' :
         'Jadual ' + jdPapar(list[0].mula) + ' – ' + jdPapar(list[list.length - 1].tamat) + ' malam · ' + list.length + ' slot');
     }
-    function msKemasSiang(ticked, total) {
-      setText('masa-siang-info', total ? ticked + '/' + total + ' siap · ' + gtAllTajuk.length + ' subject' : (gtMeta.dimuat ? 'Belum ada subject' : 'Memuatkan...'));
-      var b = el('masa-siang-bar');
+    function msKemasSiang(ticked, total) { // 19 Dis: kemajuan bab kini pada kad Material hafalan
+      setText('masa-hafalan-info', total ? ticked + '/' + total + ' siap · ' + gtAllTajuk.length + ' subject' : (gtMeta.dimuat ? 'Belum ada subject' : 'Memuatkan...'));
+      var b = el('masa-hafalan-bar');
       if (b) b.style.width = gtPeratus(ticked, total) + '%';
     }
 
@@ -1615,7 +1695,7 @@
       jdRender();
       msRenderMasa();
       if (currentUser) {
-        jdRef().set({ slot: list.map(jdSalin), versi: 2, updatedAt: Date.now() })
+        jdRef().set({ slot: list.map(jdSalin), versi: 3, updatedAt: Date.now() })
           .catch(function(e) { setText('malam-err', 'Gagal simpan: ' + (e.message || e.code)); });
       }
       if (mesej) toast(mesej);
@@ -1630,6 +1710,7 @@
     }
     function jdAksi(k, i) {
       var list = jdAmbil(), s = list[i];
+      if (k === 'hafalan') { gtRenderTajukList(); tunjuk('sc-list'); return; } // 19 Dis: slot Hafalan bab → senarai subject
       if (k === 'skill-done' || k === 'skill-batal') { // 17 Dis: tick softskill malam ini
         if (!s || !s.skill) return;
         var ks = jdSkillKini(s), nmK = SKILL_LALAI[ks.idx].nama, nmE = SKILL_LALAI[(ks.idx + 1) % SKILL_LALAI.length].nama;
@@ -1700,7 +1781,8 @@
       if (!t || t === this) return;
       jdAksi(t.getAttribute('data-jd'), +t.getAttribute('data-i'));
     };
-    el('btn-masa-siang').onclick = function() { gtRenderTajukList(); tunjuk('sc-list'); };
+    el('btn-masa-siang').onclick = function() { sgSetEdit(false); tunjuk('sc-siang'); }; // 19 Dis: siang = pengiraan
+    el('btn-masa-hafalan').onclick = function() { gtRenderTajukList(); tunjuk('sc-list'); };
     el('btn-masa-malam').onclick = function() {
       jdSetEdit(false);
       tunjuk('sc-malam');
@@ -1710,17 +1792,185 @@
     el('btn-list-ke-masa').onclick = function() { msRenderMasa(); tunjuk('sc-masa'); };
     el('btn-malam-ke-masa').onclick = function() { jdSetEdit(false); msRenderMasa(); tunjuk('sc-masa'); };
     el('btn-malam-edit').onclick = function() { jdSetEdit(!jdEdit); };
+
+    // ══════════════════════════════════════════
+    // SIANG · MATERIAL PENGIRAAN (19 Dis): hafalan malam, pengiraan siang.
+    // Pengiraan perlukan fokus dan otak segar, jadi dibuat waktu siang. Senarai kerja tanpa masa tetap
+    // (waktu kelas dan makan berubah). Tick siap setiap hari; kosong semula pukul 5 pagi.
+    // Disimpan di users/{uid}/bab_tick_jadual/siang { item: [{ tajuk, nota, review?, gilir?, subjek?, siap: 'YYYY-MM-DD' }], versi }
+    // 20 Dis: kerja Research ditambah. Senarai siang lama (versi < 2) dapat kerja Research sekali sahaja.
+    // ══════════════════════════════════════════
+    var SG_RESEARCH = { tajuk: 'Research (podcast dan kerja lain-lain)', nota: 'Buat waktu siang. Malam memang tak sesuai buat kerja, malam untuk menyerap sahaja.' };
+    var SG_LALAI = [
+      { tajuk: 'Review pagi 5–10 minit', nota: 'Ulang ringkas apa yang dihafal malam tadi. Ini kunci untuk pindahkan hafalan ke memori jangka panjang.', review: true },
+      { tajuk: 'Pengiraan accounting', nota: '' },
+      { tajuk: 'Pengiraan subjek lain', nota: 'Subjek bergilir-gilir. Satu subjek sahaja hari ini supaya tak pening kepala dengan terlalu banyak subjek.', gilir: true, subjek: '' },
+      SG_RESEARCH
+    ];
+    var sgItem = null, sgEdit = false, _sgUnsub = null, _sgUid = '', _sgServer = false;
+    function sgRef() { return db.collection('users').doc(currentUser.uid).collection('bab_tick_jadual').doc('siang'); }
+    function sgSubscribe() {
+      if (!currentUser) return;
+      if (_sgUnsub && _sgUid === currentUser.uid) return;
+      sgBerhenti();
+      _sgUid = currentUser.uid;
+      _sgUnsub = sgRef().onSnapshot(function(d) {
+        var x = d && d.exists ? d.data() : null;
+        sgItem = x && Object.prototype.toString.call(x.item) === '[object Array]' ? x.item : null;
+        setText('siang-err', '');
+        if (!(d && d.metadata && d.metadata.fromCache)) {
+          _sgServer = true;
+          if (x && !(x.versi >= 2)) sgNaikTaraf(); // 20 Dis: tambah kerja Research sekali sahaja
+          jdCubaNaik();
+        }
+        if (skrin === 'sc-siang') sgRender();
+        msRenderMasa();
+      }, function(e) { setText('siang-err', 'Gagal memuatkan senarai siang: ' + (e.message || e.code)); });
+    }
+    function sgBerhenti() {
+      if (_sgUnsub) { try { _sgUnsub(); } catch (e) {} }
+      _sgUnsub = null; _sgUid = ''; _sgServer = false;
+    }
+    function sgNaikTaraf() {
+      var list = sgAmbil(), ada = false, i;
+      for (i = 0; i < list.length; i++) if (/research|podcast/i.test(list[i].tajuk)) ada = true;
+      if (!ada) list.push({ tajuk: SG_RESEARCH.tajuk, nota: SG_RESEARCH.nota, siap: '' });
+      sgTulis(list, '');
+    }
+    function sgSalin(s) {
+      var x = { tajuk: s.tajuk || '', nota: s.nota || '', siap: s.siap || '' };
+      if (s.review) x.review = true;
+      if (s.gilir) { x.gilir = true; x.subjek = s.subjek || ''; }
+      return x;
+    }
+    function sgAmbil() { return (sgItem || SG_LALAI || []).map(sgSalin); }
+    function sgSiap(s) { return !!s.siap && s.siap === jdHariMalam(); } // hari bermula 5 pagi
+    function sgNama(s) { return (s.tajuk || 'Tanpa nama') + (s.gilir ? ' · ' + (s.subjek || 'subjek belum dipilih') : ''); }
+    function sgRender() {
+      var box = el('siang-senarai');
+      if (!box) return;
+      var list = sgAmbil(), siap = 0, h = '', i;
+      for (i = 0; i < list.length; i++) {
+        var s = list[i], ok = sgSiap(s);
+        if (ok) siap++;
+        h += '<div class="tugas' + (ok ? ' siap' : '') + '">' +
+          '<button type="button" class="tugas-tick" data-sg="tick" data-i="' + i + '" aria-label="' + (ok ? 'Batal tanda siap' : 'Tanda siap') + '">✓</button>' +
+          '<div class="slot-isi">' +
+            '<div class="slot-tajuk"><span class="tugas-nama">' + esc(s.tajuk || 'Tanpa nama') + '</span>' + (s.review ? '<span class="pil-pagi">Pagi</span>' : '') + (s.gilir ? '<span class="pil-gilir">Gilir</span>' : '') + '</div>' +
+            (s.gilir ? '<div class="slot-subjek">Subjek: <b>' + esc(s.subjek || 'belum dipilih') + '</b><button type="button" class="ikon-btn hijau" data-sg="subjek" data-i="' + i + '">Tukar</button></div>' : '') +
+            (s.nota ? '<div class="slot-nota">' + esc(s.nota) + '</div>' : '') +
+            (sgEdit ? '<div class="slot-aksi"><button type="button" class="ikon-btn hijau" data-sg="ubah" data-i="' + i + '">Ubah</button><button type="button" class="ikon-btn merah" data-sg="padam" data-i="' + i + '">✕ Padam</button></div>' : '') +
+          '</div>' +
+        '</div>';
+      }
+      if (!list.length) h = '<div class="empty-state">Senarai kosong.' + (sgEdit ? ' Tekan butang di bawah untuk tambah kerja.' : ' Tekan Edit di atas untuk tambah kerja.') + '</div>';
+      if (sgEdit) h += '<button type="button" class="gt-tambah" data-sg="tambah">+ Tambah kerja</button>';
+      box.innerHTML = h;
+      var baki = list.filter(function(x) { return !sgSiap(x); });
+      el('siang-kini').innerHTML = '<div class="ringkas-atas"><span>Hari ini · ' + siap + '/' + list.length + ' siap' + (list.length && !baki.length ? ' ✓' : '') + '</span></div>' +
+        '<div class="bar"><div class="bar-isi" style="width:' + gtPeratus(siap, list.length) + '%"></div></div>' +
+        '<div class="malam-kini-tajuk">' + esc(!list.length ? 'Belum ada kerja siang.' : baki.length ? 'Seterusnya: ' + sgNama(baki[0]) : 'Semua kerja siang selesai. Malam nanti hafalan.') + '</div>' +
+        '<div class="siang-tip">🍽️ Siang banyak waktu makan. Lepas makan tak sesuai langsung untuk hafalan, jadi guna masa luang untuk pengiraan dan research.</div>';
+    }
+    function sgTulis(list, mesej) {
+      sgItem = list.map(sgSalin);
+      sgRender();
+      msRenderMasa();
+      if (currentUser) {
+        sgRef().set({ item: sgItem, versi: 2, updatedAt: Date.now() })
+          .catch(function(e) { setText('siang-err', 'Gagal simpan: ' + (e.message || e.code)); });
+      }
+      if (mesej) toast(mesej);
+    }
+    // Slot pengiraan dari jadual malam lama masuk ke senarai siang (subjek gilir dan nota dikekalkan)
+    function sgTerimaPindah(pindah) {
+      var list = sgAmbil();
+      pindah.forEach(function(p) {
+        var nota = String(p.nota || '').replace(/malam ini/gi, 'hari ini'), sama = null, i;
+        for (i = 0; i < list.length && !sama; i++) {
+          if ((p.gilir && list[i].gilir) || String(list[i].tajuk).trim().toLowerCase() === String(p.tajuk || '').trim().toLowerCase()) sama = list[i];
+        }
+        if (sama) {
+          if (p.tajuk) sama.tajuk = p.tajuk;
+          if (nota) sama.nota = nota;
+          if (p.gilir) sama.subjek = p.subjek || sama.subjek || '';
+        } else {
+          var b = { tajuk: p.tajuk || 'Pengiraan', nota: nota, siap: '' };
+          if (p.gilir) { b.gilir = true; b.subjek = p.subjek || ''; }
+          list.push(b);
+        }
+      });
+      sgTulis(list, '');
+    }
+    function sgAksi(k, i) {
+      var list = sgAmbil(), s = list[i];
+      if (k === 'tick') {
+        if (!s) return;
+        var ok = sgSiap(s);
+        list[i].siap = ok ? '' : jdHariMalam();
+        sgTulis(list, ok ? 'Tanda siap dibatalkan.' : '✓ ' + sgNama(s) + ' siap.');
+        return;
+      }
+      if (k === 'subjek') {
+        if (!s) return;
+        var pilihan = gtAllTajuk.map(function(t) { return t.title || ''; }).filter(function(x) { return x; });
+        borang('Tukar subjek hari ini', [{ label: 'Subjek untuk ' + (s.tajuk || 'kerja ini'), nilai: s.subjek || '', petunjuk: 'Contoh: Macroeconomic', senarai: pilihan }], 'Simpan', function(v) {
+          list[i].subjek = (v[0] || '').trim();
+          sgTulis(list, list[i].subjek ? 'Subjek hari ini: ' + list[i].subjek + '.' : 'Subjek dikosongkan.');
+        });
+        return;
+      }
+      if (k === 'ubah' || k === 'tambah') {
+        var lama = k === 'ubah' ? s : null;
+        if (k === 'ubah' && !s) return;
+        borang(lama ? 'Ubah kerja siang' : 'Kerja siang baharu', [
+          { label: 'Kerja', nilai: lama ? lama.tajuk : '', petunjuk: 'Contoh: Pengiraan accounting' },
+          { label: 'Nota (boleh kosong)', nilai: lama ? lama.nota : '', petunjuk: 'Apa yang perlu dibuat' }
+        ], lama ? 'Simpan' : 'Tambah', function(v) {
+          var tajuk = (v[0] || '').trim(), nota = (v[1] || '').trim();
+          if (!tajuk) { toast('Kerja tidak boleh kosong.'); return; }
+          if (lama) { list[i].tajuk = tajuk; list[i].nota = nota; }
+          else list.push({ tajuk: tajuk, nota: nota, siap: '' });
+          sgTulis(list, lama ? 'Kerja dikemas kini.' : 'Kerja ditambah.');
+        });
+        return;
+      }
+      if (k === 'padam') {
+        if (!s) return;
+        sahkan('Padam kerja "' + (s.tajuk || 'Tanpa nama') + '"?', 'Padam', function() {
+          list.splice(i, 1);
+          sgTulis(list, 'Kerja dipadam.');
+        });
+      }
+    }
+    function sgSetEdit(on) {
+      sgEdit = !!on;
+      setText('btn-siang-edit', sgEdit ? '✓ Selesai' : '✎ Edit');
+      el('btn-siang-edit').className = 'btn btn-secondary btn-sm' + (sgEdit ? '' : ' garis-kuning');
+      el('siang-edit-nota').style.display = sgEdit ? 'block' : 'none';
+      sgRender();
+    }
+    el('siang-senarai').onclick = function(e) {
+      var t = e.target;
+      while (t && t !== this && !(t.getAttribute && t.getAttribute('data-sg'))) t = t.parentNode;
+      if (!t || t === this) return;
+      sgAksi(t.getAttribute('data-sg'), +t.getAttribute('data-i'));
+    };
+    el('btn-siang-ke-masa').onclick = function() { sgSetEdit(false); msRenderMasa(); tunjuk('sc-masa'); };
+    el('btn-siang-edit').onclick = function() { sgSetEdit(!sgEdit); };
+
     // Tanda "Sekarang" dikemas kini sendiri
     function msSegarkan() {
       if (document.hidden) return;
       if (skrin === 'sc-masa') msRenderMasa();
       else if (skrin === 'sc-malam' && !jdEdit) jdRender();
+      else if (skrin === 'sc-siang' && !sgEdit) sgRender();
     }
     setInterval(msSegarkan, 30000);
     document.addEventListener('visibilitychange', msSegarkan);
 
     // Butang BACK phone (17 Dis): Masa → Siang (senarai subject) → checklist, dan Masa → Malam
-    var KEDALAMAN = { 'sc-masa': 0, 'sc-list': 1, 'sc-malam': 1, 'sc-check': 2 };
+    var KEDALAMAN = { 'sc-masa': 0, 'sc-list': 1, 'sc-malam': 1, 'sc-siang': 1, 'sc-check': 2 };
     var _dariBack = false;
     window.addEventListener('popstate', function(e) {
       if (!KEDALAMAN.hasOwnProperty(skrin)) return; // skrin PIN: biar
@@ -1728,7 +1978,7 @@
       if (d >= KEDALAMAN[skrin]) return;
       _dariBack = true;
       try {
-        if (d <= 0) { gtSetEdit(false); jdSetEdit(false); msRenderMasa(); tunjuk('sc-masa'); }
+        if (d <= 0) { gtSetEdit(false); jdSetEdit(false); sgSetEdit(false); msRenderMasa(); tunjuk('sc-masa'); }
         else { gtSetEdit(false); gtRenderTajukList(); tunjuk('sc-list'); }
       } finally { _dariBack = false; }
     });
